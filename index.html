@@ -284,8 +284,8 @@
 
 <div class="promo-bar" role="region" aria-label="Launch discount">
   <div class="promo-inner">
-    <span data-i18n="promoText">🚀 Launch Offer: 30% OFF any edition with code</span>
-    <span class="promo-code" id="promo-code-text">LAUNCH30</span>
+    <span data-i18n="promoText">🚀 Launch Offer: 35% OFF any edition with code</span>
+    <span class="promo-code" id="promo-code-text">LAUNCH35</span>
     <button type="button" class="promo-copy-btn" id="promo-copy-btn" onclick="copyPromoCode()" data-i18n="promoCopy">Copy</button>
   </div>
 </div>
@@ -381,7 +381,7 @@
       <p class="price-desc" data-i18n="t1Desc">Ideal for plants and teams starting structured reliability tracking and 80/20 failure control.</p>
       <div class="price-row"><span class="price-amt">$29</span><span class="price-cur">USD</span></div>
       <div class="price-note" data-i18n="oneTime">One-time payment · No subscriptions</div>
-      <button type="button" class="price-promo" onclick="copyPromoCode()" data-i18n="t1Promo">🏷️ $20.30 USD with code LAUNCH30</button>
+      <button type="button" class="price-promo" onclick="copyPromoCode()" data-i18n="t1Promo">🏷️ $18.85 USD with code LAUNCH35</button>
       <ul class="price-list">
         <li><span class="chk" style="color:var(--teal)">✓</span><span data-i18n="t1b1">6 ISO 14224 KPIs (MTBF, MTTR, Ai, λ, Failures, Downtime)</span></li>
         <li><span class="chk" style="color:var(--teal)">✓</span><span data-i18n="t1b2">80/20 Pareto, Strategy Mix, Monthly Trend &amp; Asset Failures</span></li>
@@ -399,7 +399,7 @@
       <p class="price-desc" data-i18n="t2Desc">Built for reliability engineers and maintenance leads prioritizing critical assets and costs.</p>
       <div class="price-row"><span class="price-amt">$69</span><span class="price-cur">USD</span></div>
       <div class="price-note" data-i18n="oneTime">One-time payment · No subscriptions</div>
-      <button type="button" class="price-promo" onclick="copyPromoCode()" data-i18n="t2Promo">🏷️ $48.30 USD with code LAUNCH30</button>
+      <button type="button" class="price-promo" onclick="copyPromoCode()" data-i18n="t2Promo">🏷️ $44.85 USD with code LAUNCH35</button>
       <ul class="price-list">
         <li><span class="chk" style="color:var(--blue)">✓</span><span data-i18n="t2b1">Everything in Essential Edition</span></li>
         <li><span class="chk" style="color:var(--blue)">✓</span><span data-i18n="t2b2">Log-Scale Jack-Knife Matrix + Geometric Mean Calibration</span></li>
@@ -418,7 +418,7 @@
       <p class="price-desc" data-i18n="t3Desc">Advanced reliability engineering, Weibull survival modeling, RCM audit, and ROI simulation.</p>
       <div class="price-row"><span class="price-amt">$149</span><span class="price-cur">USD</span></div>
       <div class="price-note" data-i18n="oneTime">One-time payment · No subscriptions</div>
-      <button type="button" class="price-promo" onclick="copyPromoCode()" data-i18n="t3Promo">🏷️ $104.30 USD with code LAUNCH30</button>
+      <button type="button" class="price-promo" onclick="copyPromoCode()" data-i18n="t3Promo">🏷️ $96.85 USD with code LAUNCH35</button>
       <ul class="price-list">
         <li><span class="chk" style="color:var(--purple)">✓</span><span data-i18n="t3b1">Everything in Professional Edition</span></li>
         <li><span class="chk" style="color:var(--purple)">✓</span><span data-i18n="t3b2">2-Parameter Weibull (β, η) via Benard's Median Ranks</span></li>
@@ -543,9 +543,9 @@
       promoText: "🚀 Launch Offer: 30% OFF any edition with code",
       promoCopy: "Copy",
       promoCopied: "✓ Copied!",
-      t1Promo: "🏷️ $20.30 USD with code LAUNCH30",
-      t2Promo: "🏷️ $48.30 USD with code LAUNCH30",
-      t3Promo: "🏷️ $104.30 USD with code LAUNCH30",
+      t1Promo: "🏷️ $18.85 USD with code LAUNCH35",
+      t2Promo: "🏷️ $44.85 USD with code LAUNCH35",
+      t3Promo: "🏷️ $96.85 USD with code LAUNCH35",
       brandSub: "Reliability Engineering & Analytics",
       navFeatures: "Capabilities",
       navEditions: "Editions",
@@ -645,9 +645,9 @@
       promoText: "🚀 Oferta de Lanzamiento: 30% OFF en cualquier edición con el código",
       promoCopy: "Copiar",
       promoCopied: "✓ ¡Copiado!",
-      t1Promo: "🏷️ $20.30 USD con código LAUNCH30",
-      t2Promo: "🏷️ $48.30 USD con código LAUNCH30",
-      t3Promo: "🏷️ $104.30 USD con código LAUNCH30",
+      t1Promo: "🏷️ $18.85 USD con código LAUNCH35",
+      t2Promo: "🏷️ $44.85 USD con código LAUNCH35",
+      t3Promo: "🏷️ $96.85 USD con código LAUNCH35",
       brandSub: "Ingeniería & Analítica de Confiabilidad",
       navFeatures: "Capacidades",
       navEditions: "Ediciones",
@@ -749,7 +749,7 @@
   let copyTimer = null;
 
   function copyPromoCode() {
-    const code = 'LAUNCH30';
+    const code = 'LAUNCH35';
     const done = () => {
       const btn = document.getElementById('promo-copy-btn');
       if (!btn) return;
