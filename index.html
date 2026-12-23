@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Assets Lab — Industrial Reliability Suite</title>
+  <meta name="description" content="Standalone, 100% local HTML & Excel Reliability Engineering Dashboards: ISO 14224 KPIs, 80/20 Pareto, Jack-Knife Criticality Matrix, COUR Financials, 2-Parameter Weibull & RCM Audit.">
+  <style>
+    :root {
+      --navy: #0F172A;
+      --navy-mid: #1E293B;
+      --slate: #475569;
+      --muted: #64748B;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --teal: #0F766E;
+      --teal-soft: #F0FDFA;
+      --blue: #1D4ED8;
+      --blue-soft: #EFF6FF;
+      --purple: #7C3AED;
+      --purple-soft: #F5F3FF;
+      --ok: #059669;
+      --danger: #DC2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      line-height: 1.55;
+    }
+    a { color: inherit; text-decoration: none; }
+
+
+    /* Launch Promo Bar */
+    .promo-bar {
+      background: linear-gradient(90deg, #0F172A 0%, #0F766E 100%);
+      color: #FFFFFF;
+      padding: 0.55rem 1rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-align: center;
+    }
+    .promo-inner {
+      max-width: 1180px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: center; gap: 0.6rem; flex-wrap: wrap;
+    }
+    .promo-code {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px dashed rgba(255, 255, 255, 0.55);
+      color: #FFFFFF;
+      padding: 0.16rem 0.58rem;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+    .promo-copy-btn {
+      background: #FFFFFF;
+      color: #0F172A;
+      border: none;
+      border-radius: 6px;
+      padding: 0.22rem 0.65rem;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .promo-copy-btn:hover { transform: translateY(-1px); background: #F0FDFA; }
+    .promo-copy-btn.copied { background: #10B981; color: #FFFFFF; }
+
+    .price-promo {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+      border-radius: 8px;
+      padding: 0.28rem 0.6rem;
+      font-size: 0.77rem;
+      font-weight: 700;
+      margin-bottom: 0.85rem;
+      width: fit-content;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .price-promo:hover { background: #D1FAE5; }
+
+    /* Navbar */
+    nav.navbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1180px; margin: 0 auto; padding: 0.8rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 0.65rem;
+    }
+    .brand-name { font-size: 1.15rem; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; line-height: 1.1; }
+    .brand-sub { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .nav-links {
+      display: flex; align-items: center; gap: 1.25rem; font-size: 0.9rem; font-weight: 600; color: var(--slate);
+    }
+    .nav-links a:hover { color: var(--navy); }
+    .nav-right { display: flex; align-items: center; gap: 0.65rem; }
+    .lang-toggle {
+      display: inline-flex; background: #F1F5F9; border: 1px solid var(--border); border-radius: 999px; padding: 2px;
+    }
+    .lang-btn {
+      border: none; background: transparent; padding: 0.3rem 0.65rem; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 700; color: var(--slate); cursor: pointer; transition: all 0.15s;
+    }
+    .lang-btn.active { background: var(--navy); color: #fff; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      padding: 0.68rem 1.2rem; border-radius: 8px; font-size: 0.9rem; font-weight: 700;
+      cursor: pointer; border: none; transition: transform 0.12s ease, filter 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .btn-sm { padding: 0.45rem 0.85rem; font-size: 0.82rem; }
+    .btn-dark { background: var(--navy); color: #fff; }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid #CBD5E1; }
+    .btn-outline:hover { background: #F8FAFC; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 4.2rem 1.5rem 3.8rem;
+      text-align: center;
+    }
+    .hero-inner { max-width: 880px; margin: 0 auto; }
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      background: var(--teal-soft); color: var(--teal); border: 1px solid #99F6E4;
+      padding: 0.32rem 0.9rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      margin-bottom: 1.25rem;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4.2vw, 3.1rem); font-weight: 900; color: var(--navy);
+      letter-spacing: -0.03em; line-height: 1.12; margin-bottom: 1rem;
+    }
+    .hero p.lead {
+      font-size: clamp(1rem, 1.8vw, 1.16rem); color: var(--slate); max-width: 720px; margin: 0 auto 1.8rem;
+    }
+    .hero-actions {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 0.85rem; margin-bottom: 2.2rem;
+    }
+    .trust-strip {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 1.4rem;
+      font-size: 0.84rem; font-weight: 600; color: var(--slate);
+    }
+    .trust-strip span { display: inline-flex; align-items: center; gap: 0.35rem; }
+
+    /* Sections */
+    .section { max-width: 1180px; margin: 0 auto; padding: 3.6rem 1.5rem; }
+    .section-head { text-align: center; max-width: 720px; margin: 0 auto 2.3rem; }
+    .section-head h2 { font-size: clamp(1.55rem, 2.8vw, 2.1rem); font-weight: 800; color: var(--navy); letter-spacing: -0.02em; margin-bottom: 0.5rem; }
+    .section-head p { color: var(--slate); font-size: 0.98rem; }
+
+    /* Features Grid */
+    .features-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.15rem;
+    }
+    .feat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.35rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .feat-icon {
+      width: 40px; height: 40px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; margin-bottom: 0.8rem; background: #F1F5F9;
+    }
+    .feat-card h3 { font-size: 1.02rem; font-weight: 700; margin-bottom: 0.35rem; }
+    .feat-card p { font-size: 0.88rem; color: var(--slate); }
+
+    /* Pricing Grid */
+    .pricing-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.35rem; align-items: stretch;
+    }
+    @media (max-width: 960px) { .pricing-grid { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; } }
+    .price-card {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 1.75rem 1.5rem; display: flex; flex-direction: column; position: relative;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .price-card.featured {
+      border: 2px solid var(--blue);
+      box-shadow: 0 12px 30px rgba(29, 78, 216, 0.12);
+    }
+    .price-card.enterprise {
+      border: 2px solid #C4B5FD;
+    }
+    .top-badge {
+      position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+      padding: 0.22rem 0.85rem; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+      letter-spacing: 0.04em; text-transform: uppercase; color: #fff; white-space: nowrap;
+    }
+    .tier-tag {
+      display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.74rem;
+      font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 0.65rem; width: fit-content;
+    }
+    .tag-teal { background: var(--teal-soft); color: var(--teal); }
+    .tag-blue { background: var(--blue-soft); color: var(--blue); }
+    .tag-purple { background: var(--purple-soft); color: var(--purple); }
+    .price-card h3 { font-size: 1.28rem; font-weight: 800; margin-bottom: 0.3rem; }
+    .price-desc { font-size: 0.87rem; color: var(--slate); min-height: 2.6rem; margin-bottom: 1rem; }
+    .price-row { display: flex; align-items: baseline; gap: 0.35rem; margin-bottom: 0.25rem; }
+    .price-amt { font-size: 2.35rem; font-weight: 900; color: var(--navy); letter-spacing: -0.03em; }
+    .price-cur { font-size: 0.9rem; font-weight: 700; color: var(--muted); }
+    .price-note { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.65rem; }
+    .price-list {
+      list-style: none; display: flex; flex-direction: column; gap: 0.55rem;
+      font-size: 0.87rem; color: var(--navy-mid); margin-bottom: 1.5rem; flex: 1;
+    }
+    .price-list li { display: flex; gap: 0.5rem; align-items: flex-start; }
+    .price-list .chk { font-weight: 800; flex-shrink: 0; }
+
+
+    /* Compatibility Notice */
+    .compat-note {
+      margin-top: 1.35rem;
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      color: #78350F;
+      border-radius: 12px;
+      padding: 0.95rem 1.25rem;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      line-height: 1.5;
+    }
+    .compat-note strong { color: #92400E; }
+
+    /* Free Demo Banner */
+    .demo-box {
+      margin-top: 2rem; background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+      color: #fff; border-radius: 14px; padding: 1.65rem 1.85rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem;
+    }
+    .demo-box h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 0.25rem; }
+    .demo-box p { font-size: 0.9rem; color: #CBD5E1; max-width: 640px; }
+
+    /* Comparison Table */
+    .table-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      overflow-x: auto; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    table.cmp { width: 100%; border-collapse: collapse; font-size: 0.87rem; min-width: 680px; }
+    table.cmp th, table.cmp td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); text-align: center; }
+    table.cmp th:first-child, table.cmp td:first-child { text-align: left; }
+    table.cmp thead th { background: var(--navy); color: #fff; font-weight: 700; font-size: 0.88rem; }
+    table.cmp tr.cat-row td { background: #F1F5F9; font-weight: 800; color: var(--navy); font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; text-align: left; }
+    .yes { color: var(--ok); font-weight: 800; }
+    .no { color: #94A3B8; font-weight: 600; }
+
+    /* FAQ */
+    .faq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1rem; }
+    .faq-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem 1.3rem; }
+    .faq-item h4 { font-size: 0.96rem; font-weight: 700; margin-bottom: 0.4rem; color: var(--navy); }
+    .faq-item p { font-size: 0.86rem; color: var(--slate); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border); background: #fff;
+      padding: 2rem 1.5rem; text-align: center; font-size: 0.84rem; color: var(--muted);
+    }
+    footer a { color: var(--teal); font-weight: 700; }
+    @media (max-width: 720px) { .nav-links { display: none; } }
+  </style>
+</head>
+<body>
+
+<div class="promo-bar" role="region" aria-label="Launch discount">
+  <div class="promo-inner">
+    <span data-i18n="promoText">🚀 Launch Offer: 30% OFF any edition with code</span>
+    <span class="promo-code" id="promo-code-text">LAUNCH30</span>
+    <button type="button" class="promo-copy-btn" id="promo-copy-btn" onclick="copyPromoCode()" data-i18n="promoCopy">Copy</button>
+  </div>
+</div>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="#" class="brand">
+      <svg width="36" height="36" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <circle cx="32" cy="32" r="28" fill="#F0FDFA" stroke="#0F766E" stroke-width="3.5"/>
+        <path d="M24 16H40M28 16V26L18.5 42.5C17.3 44.5 18.8 47 21.1 47H42.9C45.2 47 46.7 44.5 45.5 42.5L36 26V16" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M21 39H26.5L29.5 33L33.5 42L36.5 36.5H43" stroke="#7C3AED" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <div class="brand-name">Smart Assets Lab</div>
+        <div class="brand-sub" data-i18n="brandSub">Reliability Engineering &amp; Analytics</div>
+      </div>
+    </a>
+
+    <div class="nav-links">
+      <a href="#features" data-i18n="navFeatures">Capabilities</a>
+      <a href="#editions" data-i18n="navEditions">Editions</a>
+      <a href="#compare" data-i18n="navCompare">Comparison</a>
+      <a href="#faq">FAQ</a>
+    </div>
+
+    <div class="nav-right">
+      <div class="lang-toggle" role="group" aria-label="Language selector">
+        <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" id="btn-es" onclick="setLang('es')">ES</button>
+      </div>
+      <a href="#editions" class="btn btn-dark btn-sm" data-i18n="navCta">View Editions</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-pill" data-i18n="heroPill">🔒 100% Local Browser Processing · Zero Cloud Servers · One-Time Payment</div>
+    <h1 data-i18n="heroTitle">Industrial Reliability Dashboards Built for Real Maintenance Teams</h1>
+    <p class="lead" data-i18n="heroLead">Turn your Excel or CSV work orders into ISO 14224 KPIs, 80/20 Pareto charts, Jack-Knife criticality matrices, COUR financial impact, and 2-parameter Weibull survival curves — directly inside your browser with full data privacy.</p>
+    <div class="hero-actions">
+      <a href="#editions" class="btn btn-blue" data-i18n="heroBtnMain">Explore Editions &amp; Pricing</a>
+      <a href="#free-demo" class="btn btn-outline" data-i18n="heroBtnDemo">Try Free Interactive Demos ($0)</a>
+    </div>
+    <div class="trust-strip">
+      <span data-i18n="trust1">✅ Standalone HTML + Excel Templates + User Guides</span>
+      <span data-i18n="trust2">✅ Works Offline &amp; in Air-Gapped Plants</span>
+      <span data-i18n="trust3">✅ Available in English &amp; Spanish</span>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="features">
+  <div class="section-head">
+    <h2 data-i18n="featTitle">Designed for Reliability Engineers, Planners &amp; Plant Leaders</h2>
+    <p data-i18n="featSub">No BI server licenses, no IT tickets, and no uploading sensitive plant assets to third-party clouds.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feat-card">
+      <div class="feat-icon">📊</div>
+      <h3 data-i18n="f1Title">ISO 14224 Core KPIs</h3>
+      <p data-i18n="f1Desc">Instant MTBF, MTTR, Inherent Availability (Ai), Failure Rate (λ), 80/20 Pareto of failure modes, strategy mix, and monthly trends.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🎯</div>
+      <h3 data-i18n="f2Title">Jack-Knife &amp; Bad Actors</h3>
+      <p data-i18n="f2Desc">Log-scale Jack-Knife criticality matrix with geometric-mean auto-calibration and Top 10 Bad Actors prioritization.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">💰</div>
+      <h3 data-i18n="f3Title">Financial Layer &amp; COUR</h3>
+      <p data-i18n="f3Desc">Translate downtime hours and direct maintenance spend into Cost of Unreliability (COUR), reactive spend share, and Plant MC/RAV%.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📈</div>
+      <h3 data-i18n="f4Title">Predictive Weibull &amp; RCM</h3>
+      <p data-i18n="f4Desc">2-parameter Weibull modeling (β, η via Benard's median ranks), Safe Life B10/B50, survival curve R(t), and automated RCM recommendations.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="editions" style="padding-top:1.5rem;">
+  <div class="section-head">
+    <h2 data-i18n="edTitle">Three Editions Scaled to Your Plant's Maturity</h2>
+    <p data-i18n="edSub">One-time purchase with permanent local use (no subscriptions). Every download includes the interactive HTML dashboard, standardized Excel template, and step-by-step Word user guide.</p>
+  </div>
+
+  <div class="pricing-grid">
+    <!-- ESSENTIAL -->
+    <article class="price-card">
+      <span class="tier-tag tag-teal" data-i18n="t1Tag">Essential Edition</span>
+      <h3 data-i18n="t1Name">Core KPIs &amp; Tracking</h3>
+      <p class="price-desc" data-i18n="t1Desc">Ideal for plants and teams starting structured reliability tracking and 80/20 failure control.</p>
+      <div class="price-row"><span class="price-amt">$29</span><span class="price-cur">USD</span></div>
+      <div class="price-note" data-i18n="oneTime">One-time payment · No subscriptions</div>
+      <button type="button" class="price-promo" onclick="copyPromoCode()" data-i18n="t1Promo">🏷️ $20.30 USD with code LAUNCH30</button>
+      <ul class="price-list">
+        <li><span class="chk" style="color:var(--teal)">✓</span><span data-i18n="t1b1">6 ISO 14224 KPIs (MTBF, MTTR, Ai, λ, Failures, Downtime)</span></li>
+        <li><span class="chk" style="color:var(--teal)">✓</span><span data-i18n="t1b2">80/20 Pareto, Strategy Mix, Monthly Trend &amp; Asset Failures</span></li>
+        <li><span class="chk" style="color:var(--teal)">✓</span><span data-i18n="t1b3">Estimated Downtime Cost ($/h) &amp; Data Quality Alerts</span></li>
+        <li><span class="chk" style="color:var(--teal)">✓</span><span data-i18n="t1b4">9-Column Excel Template, CSV Export &amp; PDF Report</span></li>
+      </ul>
+      <a href="https://buy.polar.sh/polar_cl_vQfMB2PzKIklGXJnaaZAfVF3SuyClOyQToKLM0eJ5dl" target="_blank" rel="noopener noreferrer" id="cta-essential" class="btn btn-teal" data-i18n="btnBuyEss">Get Essential ($29)</a>
+    </article>
+
+    <!-- PROFESSIONAL -->
+    <article class="price-card featured">
+      <div class="top-badge" style="background:var(--blue);" data-i18n="t2Badge">★ Most Popular</div>
+      <span class="tier-tag tag-blue" data-i18n="t2Tag">Professional Edition</span>
+      <h3 data-i18n="t2Name">Criticality, Bad Actors &amp; COUR</h3>
+      <p class="price-desc" data-i18n="t2Desc">Built for reliability engineers and maintenance leads prioritizing critical assets and costs.</p>
+      <div class="price-row"><span class="price-amt">$69</span><span class="price-cur">USD</span></div>
+      <div class="price-note" data-i18n="oneTime">One-time payment · No subscriptions</div>
+      <button type="button" class="price-promo" onclick="copyPromoCode()" data-i18n="t2Promo">🏷️ $48.30 USD with code LAUNCH30</button>
+      <ul class="price-list">
+        <li><span class="chk" style="color:var(--blue)">✓</span><span data-i18n="t2b1">Everything in Essential Edition</span></li>
+        <li><span class="chk" style="color:var(--blue)">✓</span><span data-i18n="t2b2">Log-Scale Jack-Knife Matrix + Geometric Mean Calibration</span></li>
+        <li><span class="chk" style="color:var(--blue)">✓</span><span data-i18n="t2b3">Top 10 Bad Actors Ranking (Downtime, Frequency &amp; COUR)</span></li>
+        <li><span class="chk" style="color:var(--blue)">✓</span><span data-i18n="t2b4">Full Financial Layer: Direct Spend, COUR, Spend Mix &amp; Variance</span></li>
+        <li><span class="chk" style="color:var(--blue)">✓</span><span data-i18n="t2b5">Portable Copy (.html), 1-Page Executive Summary &amp; 13-Col Excel</span></li>
+      </ul>
+      <a href="https://buy.polar.sh/polar_cl_vQfMB2PzKIklGXJnaaZAfVF3SuyClOyQToKLM0eJ5dl" target="_blank" rel="noopener noreferrer" id="cta-professional" class="btn btn-blue" data-i18n="btnBuyPro">Get Professional ($69)</a>
+    </article>
+
+    <!-- ENTERPRISE -->
+    <article class="price-card enterprise">
+      <div class="top-badge" style="background:var(--purple);" data-i18n="t3Badge">Complete Suite</div>
+      <span class="tier-tag tag-purple" data-i18n="t3Tag">Enterprise Edition</span>
+      <h3 data-i18n="t3Name">Predictive Weibull &amp; RCM</h3>
+      <p class="price-desc" data-i18n="t3Desc">Advanced reliability engineering, Weibull survival modeling, RCM audit, and ROI simulation.</p>
+      <div class="price-row"><span class="price-amt">$149</span><span class="price-cur">USD</span></div>
+      <div class="price-note" data-i18n="oneTime">One-time payment · No subscriptions</div>
+      <button type="button" class="price-promo" onclick="copyPromoCode()" data-i18n="t3Promo">🏷️ $104.30 USD with code LAUNCH30</button>
+      <ul class="price-list">
+        <li><span class="chk" style="color:var(--purple)">✓</span><span data-i18n="t3b1">Everything in Professional Edition</span></li>
+        <li><span class="chk" style="color:var(--purple)">✓</span><span data-i18n="t3b2">2-Parameter Weibull (β, η) via Benard's Median Ranks</span></li>
+        <li><span class="chk" style="color:var(--purple)">✓</span><span data-i18n="t3b3">Safe Life B10 / B50, Survival Curve R(t) &amp; Wear Diagnosis</span></li>
+        <li><span class="chk" style="color:var(--purple)">✓</span><span data-i18n="t3b4">Automated RCM Audit &amp; Priority Action Plan by Asset</span></li>
+        <li><span class="chk" style="color:var(--purple)">✓</span><span data-i18n="t3b5">Plant MC/RAV (%) &amp; Top 3 Bad Actors Annual Savings Simulator</span></li>
+      </ul>
+      <a href="https://buy.polar.sh/polar_cl_vQfMB2PzKIklGXJnaaZAfVF3SuyClOyQToKLM0eJ5dl" target="_blank" rel="noopener noreferrer" id="cta-enterprise" class="btn btn-purple" data-i18n="btnBuyEnt">Get Enterprise ($149)</a>
+    </article>
+  </div>
+
+  <!-- COMPATIBILITY NOTICE -->
+  <div class="compat-note" role="note">
+    <span aria-hidden="true" style="font-size:1.1rem;line-height:1.3;">ℹ️</span>
+    <p data-i18n="compatNotice"><strong>Compatibility notice:</strong> Tested and verified on Windows desktop browsers (Chrome, Edge, and Firefox). <strong>Not tested on iOS (iPhone/iPad), macOS (Mac), or Safari.</strong> If you use another operating system, please test the Free Demos ($0) first before purchasing.</p>
+  </div>
+
+  <!-- FREE DEMO CALLOUT -->
+  <div class="demo-box" id="free-demo">
+    <div>
+      <h3 data-i18n="demoTitle">Want to test the interface first? Download the Free Interactive Demos ($0)</h3>
+      <p data-i18n="demoDesc">Includes read-only sample dashboards preloaded with 87 realistic plant work orders so you can explore every chart, filter, and formula directly in your browser before purchasing.</p>
+    </div>
+    <a href="https://buy.polar.sh/polar_cl_4y4rjkVnpxdp2nfnxcbwhBiU6XIDQkjhDpJ2B2Adqns" target="_blank" rel="noopener noreferrer" id="cta-demo" class="btn btn-teal" data-i18n="btnDemo">Download Free Demos ($0)</a>
+  </div>
+</section>
+
+<section class="section" id="compare" style="padding-top:1rem;">
+  <div class="section-head">
+    <h2 data-i18n="cmpTitle">Feature Comparison Across Editions</h2>
+    <p data-i18n="cmpSub">All three editions run 100% locally inside your browser and are available in both English and Spanish.</p>
+  </div>
+  <div class="table-card">
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th data-i18n="colFeat">Feature / Module</th>
+          <th>Essential ($29)</th>
+          <th>Professional ($69)</th>
+          <th>Enterprise ($149)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="cat-row"><td colspan="4" data-i18n="cat1">Core KPIs &amp; Visual Analytics</td></tr>
+        <tr><td data-i18n="r1">MTBF, MTTR, Availability (Ai) &amp; Failure Rate (λ)</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td data-i18n="r2">80/20 Failure Modes Pareto, Strategy Mix &amp; Monthly Trend</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td data-i18n="r3">Detailed Work Order History with Column Filters</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+
+        <tr class="cat-row"><td colspan="4" data-i18n="cat2">Criticality &amp; Bad Actors</td></tr>
+        <tr><td data-i18n="r4">Jack-Knife Matrix (Log Scale &amp; Auto-Calibration)</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td data-i18n="r5">Top 10 Bad Actors Multi-Criteria Ranking</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+
+        <tr class="cat-row"><td colspan="4" data-i18n="cat3">Financial Layer &amp; Cost of Unreliability (COUR)</td></tr>
+        <tr><td data-i18n="r6">Estimated Downtime Cost ($/h Rate) &amp; Data Quality Check</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td data-i18n="r7">Direct Spend, Total COUR, Reactive Mix &amp; Actual vs. Planned</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td data-i18n="r8">Plant MC/RAV (%) &amp; Top 3 Bad Actors Savings Simulator</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
+
+        <tr class="cat-row"><td colspan="4" data-i18n="cat4">Predictive Reliability &amp; RCM</td></tr>
+        <tr><td data-i18n="r9">2-Parameter Weibull (β, η), B10/B50 &amp; Survival Curve R(t)</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
+        <tr><td data-i18n="r10">Automated Technical Audit &amp; RCM Recommendations</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
+
+        <tr class="cat-row"><td colspan="4" data-i18n="cat5">Templates, Exports &amp; Sharing</td></tr>
+        <tr><td data-i18n="r11">Excel Template Schema</td><td data-i18n="s9">9 Core Cols</td><td data-i18n="s13">13 Cols (9+4 Costs)</td><td data-i18n="s13">13 Cols (9+4 Costs)</td></tr>
+        <tr><td data-i18n="r12">CSV Export &amp; Executive PDF Report</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td data-i18n="r13">Portable Standalone Copy (.html) &amp; 1-Page Committee Summary</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="faq" style="padding-top:1rem;">
+  <div class="section-head">
+    <h2 data-i18n="faqTitle">Frequently Asked Questions</h2>
+  </div>
+  <div class="faq-grid">
+    <div class="faq-item">
+      <h4 data-i18n="q1">Is my plant maintenance data uploaded to any server?</h4>
+      <p data-i18n="a1">Never. Every dashboard runs 100% locally inside your desktop browser (Chrome, Edge, or Firefox on Windows). Your Excel work orders never leave your computer.</p>
+    </div>
+    <div class="faq-item">
+      <h4 data-i18n="q2">Do I need Power BI, Python, or IT installation?</h4>
+      <p data-i18n="a2">No. Just double-click the HTML file, upload your Excel or CSV file using the included template, and all charts and KPIs calculate automatically.</p>
+    </div>
+    <div class="faq-item">
+      <h4 data-i18n="q3">Is this a monthly subscription?</h4>
+      <p data-i18n="a3">No. Every edition is a one-time payment with permanent local use of the downloaded version and instant digital delivery via Polar.</p>
+    </div>
+    <div class="faq-item">
+      <h4 data-i18n="q5">Does it work on iPhone, iPad (iOS), or Mac (macOS)?</h4>
+      <p data-i18n="a5">The suite has been developed and tested on Windows desktop computers (Chrome, Edge, and Firefox). It has <strong>not been tested on iOS (iPhone/iPad), macOS (Mac), or Safari</strong>, and local HTML files on mobile devices have strict browser restrictions. We recommend trying the Free Demos ($0) first if you plan to open it outside Windows.</p>
+    </div>
+    <div class="faq-item" id="contact">
+      <h4 data-i18n="q4">Need support or custom licensing?</h4>
+      <p data-i18n="a4">Reach out directly at <a href="mailto:smartassets.lab@gmail.com" style="color:var(--teal);font-weight:700;">smartassets.lab@gmail.com</a> for product questions, enterprise team inquiries, or technical support.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p><strong>Smart Assets Lab</strong> · <span data-i18n="footText">Industrial Reliability Suite — 100% Local, Private &amp; Secure Browser Analytics</span></p>
+  <p style="margin-top:0.35rem;"><span data-i18n="footSupport">Support:</span> <a href="mailto:smartassets.lab@gmail.com">smartassets.lab@gmail.com</a></p>
+</footer>
+
+<script>
+  const POLAR_LINKS = {
+    en: {
+      essential: "https://buy.polar.sh/polar_cl_vQfMB2PzKIklGXJnaaZAfVF3SuyClOyQToKLM0eJ5dl",
+      professional: "https://buy.polar.sh/polar_cl_vQfMB2PzKIklGXJnaaZAfVF3SuyClOyQToKLM0eJ5dl",
+      enterprise: "https://buy.polar.sh/polar_cl_vQfMB2PzKIklGXJnaaZAfVF3SuyClOyQToKLM0eJ5dl",
+      demo: "https://buy.polar.sh/polar_cl_4y4rjkVnpxdp2nfnxcbwhBiU6XIDQkjhDpJ2B2Adqns"
+    },
+    es: {
+      essential: "https://buy.polar.sh/polar_cl_jnrZ2B71XU5GpmcOQdd94tgKER7OB282l0IQG0V8fdf",
+      professional: "https://buy.polar.sh/polar_cl_jnrZ2B71XU5GpmcOQdd94tgKER7OB282l0IQG0V8fdf",
+      enterprise: "https://buy.polar.sh/polar_cl_jnrZ2B71XU5GpmcOQdd94tgKER7OB282l0IQG0V8fdf",
+      demo: "https://buy.polar.sh/polar_cl_4y4rjkVnpxdp2nfnxcbwhBiU6XIDQkjhDpJ2B2Adqns"
+    }
+  };
+
+  const I18N = {
+    en: {
+      promoText: "🚀 Launch Offer: 30% OFF any edition with code",
+      promoCopy: "Copy",
+      promoCopied: "✓ Copied!",
+      t1Promo: "🏷️ $20.30 USD with code LAUNCH30",
+      t2Promo: "🏷️ $48.30 USD with code LAUNCH30",
+      t3Promo: "🏷️ $104.30 USD with code LAUNCH30",
+      brandSub: "Reliability Engineering & Analytics",
+      navFeatures: "Capabilities",
+      navEditions: "Editions",
+      navCompare: "Comparison",
+      navCta: "View Editions",
+      heroPill: "🔒 100% Local Browser Processing · Zero Cloud Servers · One-Time Payment",
+      heroTitle: "Industrial Reliability Dashboards Built for Real Maintenance Teams",
+      heroLead: "Turn your Excel or CSV work orders into ISO 14224 KPIs, 80/20 Pareto charts, Jack-Knife criticality matrices, COUR financial impact, and 2-parameter Weibull survival curves — directly inside your browser with full data privacy.",
+      heroBtnMain: "Explore Editions & Pricing",
+      heroBtnDemo: "Try Free Interactive Demos ($0)",
+      trust1: "✅ Standalone HTML + Excel Templates + User Guides",
+      trust2: "✅ Works Offline & in Air-Gapped Plants",
+      trust3: "✅ Available in English & Spanish",
+      featTitle: "Designed for Reliability Engineers, Planners & Plant Leaders",
+      featSub: "No BI server licenses, no IT tickets, and no uploading sensitive plant assets to third-party clouds.",
+      f1Title: "ISO 14224 Core KPIs",
+      f1Desc: "Instant MTBF, MTTR, Inherent Availability (Ai), Failure Rate (λ), 80/20 Pareto of failure modes, strategy mix, and monthly trends.",
+      f2Title: "Jack-Knife & Bad Actors",
+      f2Desc: "Log-scale Jack-Knife criticality matrix with geometric-mean auto-calibration and Top 10 Bad Actors prioritization.",
+      f3Title: "Financial Layer & COUR",
+      f3Desc: "Translate downtime hours and direct maintenance spend into Cost of Unreliability (COUR), reactive spend share, and Plant MC/RAV%.",
+      f4Title: "Predictive Weibull & RCM",
+      f4Desc: "2-parameter Weibull modeling (β, η via Benard's median ranks), Safe Life B10/B50, survival curve R(t), and automated RCM recommendations.",
+      edTitle: "Three Editions Scaled to Your Plant's Maturity",
+      edSub: "One-time purchase with permanent local use (no subscriptions). Every download includes the interactive HTML dashboard, standardized Excel template, and step-by-step Word user guide.",
+      oneTime: "One-time payment · No subscriptions",
+      t1Tag: "Essential Edition",
+      t1Name: "Core KPIs & Tracking",
+      t1Desc: "Ideal for plants and teams starting structured reliability tracking and 80/20 failure control.",
+      t1b1: "6 ISO 14224 KPIs (MTBF, MTTR, Ai, λ, Failures, Downtime)",
+      t1b2: "80/20 Pareto, Strategy Mix, Monthly Trend & Asset Failures",
+      t1b3: "Estimated Downtime Cost ($/h) & Data Quality Alerts",
+      t1b4: "9-Column Excel Template, CSV Export & PDF Report",
+      btnBuyEss: "Get Essential ($29)",
+      t2Badge: "★ Most Popular",
+      t2Tag: "Professional Edition",
+      t2Name: "Criticality, Bad Actors & COUR",
+      t2Desc: "Built for reliability engineers and maintenance leads prioritizing critical assets and costs.",
+      t2b1: "Everything in Essential Edition",
+      t2b2: "Log-Scale Jack-Knife Matrix + Geometric Mean Calibration",
+      t2b3: "Top 10 Bad Actors Ranking (Downtime, Frequency & COUR)",
+      t2b4: "Full Financial Layer: Direct Spend, COUR, Spend Mix & Variance",
+      t2b5: "Portable Copy (.html), 1-Page Executive Summary & 13-Col Excel",
+      btnBuyPro: "Get Professional ($69)",
+      t3Badge: "Complete Suite",
+      t3Tag: "Enterprise Edition",
+      t3Name: "Predictive Weibull & RCM",
+      t3Desc: "Advanced reliability engineering, Weibull survival modeling, RCM audit, and ROI simulation.",
+      t3b1: "Everything in Professional Edition",
+      t3b2: "2-Parameter Weibull (β, η) via Benard's Median Ranks",
+      t3b3: "Safe Life B10 / B50, Survival Curve R(t) & Wear Diagnosis",
+      t3b4: "Automated RCM Audit & Priority Action Plan by Asset",
+      t3b5: "Plant MC/RAV (%) & Top 3 Bad Actors Annual Savings Simulator",
+      btnBuyEnt: "Get Enterprise ($149)",
+      demoTitle: "Want to test the interface first? Download the Free Interactive Demos ($0)",
+      demoDesc: "Includes read-only sample dashboards preloaded with 87 realistic plant work orders so you can explore every chart, filter, and formula directly in your browser before purchasing.",
+      compatNotice: "<strong>Compatibility notice:</strong> Tested and verified on Windows desktop browsers (Chrome, Edge, and Firefox). <strong>Not tested on iOS (iPhone/iPad), macOS (Mac), or Safari.</strong> If you use another operating system, please test the Free Demos ($0) first before purchasing.",
+      btnDemo: "Download Free Demos ($0)",
+      cmpTitle: "Feature Comparison Across Editions",
+      cmpSub: "All three editions run 100% locally inside your browser and are available in both English and Spanish.",
+      colFeat: "Feature / Module",
+      cat1: "Core KPIs & Visual Analytics",
+      r1: "MTBF, MTTR, Availability (Ai) & Failure Rate (λ)",
+      r2: "80/20 Failure Modes Pareto, Strategy Mix & Monthly Trend",
+      r3: "Detailed Work Order History with Column Filters",
+      cat2: "Criticality & Bad Actors",
+      r4: "Jack-Knife Matrix (Log Scale & Auto-Calibration)",
+      r5: "Top 10 Bad Actors Multi-Criteria Ranking",
+      cat3: "Financial Layer & Cost of Unreliability (COUR)",
+      r6: "Estimated Downtime Cost ($/h Rate) & Data Quality Check",
+      r7: "Direct Spend, Total COUR, Reactive Mix & Actual vs. Planned",
+      r8: "Plant MC/RAV (%) & Top 3 Bad Actors Savings Simulator",
+      cat4: "Predictive Reliability & RCM",
+      r9: "2-Parameter Weibull (β, η), B10/B50 & Survival Curve R(t)",
+      r10: "Automated Technical Audit & RCM Recommendations",
+      cat5: "Templates, Exports & Sharing",
+      r11: "Excel Template Schema",
+      s9: "9 Core Cols",
+      s13: "13 Cols (9+4 Costs)",
+      r12: "CSV Export & Executive PDF Report",
+      r13: "Portable Standalone Copy (.html) & 1-Page Committee Summary",
+      faqTitle: "Frequently Asked Questions",
+      q1: "Is my plant maintenance data uploaded to any server?",
+      a1: "Never. Every dashboard runs 100% locally inside your desktop browser (Chrome, Edge, or Firefox on Windows). Your Excel work orders never leave your computer.",
+      q2: "Do I need Power BI, Python, or IT installation?",
+      a2: "No. Just double-click the HTML file, upload your Excel or CSV file using the included template, and all charts and KPIs calculate automatically.",
+      q3: "Is this a monthly subscription?",
+      a3: "No. Every edition is a one-time payment with permanent local use of the downloaded version and instant digital delivery via Polar.",
+      q5: "Does it work on iPhone, iPad (iOS), or Mac (macOS)?",
+      a5: "The suite has been developed and tested on Windows desktop computers (Chrome, Edge, and Firefox). It has <strong>not been tested on iOS (iPhone/iPad), macOS (Mac), or Safari</strong>, and local HTML files on mobile devices have strict browser restrictions. We recommend trying the Free Demos ($0) first if you plan to open it outside Windows.",
+      q4: "Need support or custom licensing?",
+      a4: 'Reach out directly at <a href="mailto:smartassets.lab@gmail.com" style="color:var(--teal);font-weight:700;">smartassets.lab@gmail.com</a> for product questions, enterprise team inquiries, or technical support.',
+      footText: "Industrial Reliability Suite — 100% Local, Private & Secure Browser Analytics",
+      footSupport: "Support:"
+    },
+    es: {
+      promoText: "🚀 Oferta de Lanzamiento: 30% OFF en cualquier edición con el código",
+      promoCopy: "Copiar",
+      promoCopied: "✓ ¡Copiado!",
+      t1Promo: "🏷️ $20.30 USD con código LAUNCH30",
+      t2Promo: "🏷️ $48.30 USD con código LAUNCH30",
+      t3Promo: "🏷️ $104.30 USD con código LAUNCH30",
+      brandSub: "Ingeniería & Analítica de Confiabilidad",
+      navFeatures: "Capacidades",
+      navEditions: "Ediciones",
+      navCompare: "Comparativa",
+      navCta: "Ver Ediciones",
+      heroPill: "🔒 Procesamiento 100% Local · Sin Servidores · Pago Único",
+      heroTitle: "Dashboards de Confiabilidad Industrial para Equipos de Mantenimiento",
+      heroLead: "Transforma tus órdenes de trabajo en Excel o CSV en KPIs ISO 14224, Pareto 80/20, Matriz Jack-Knife, impacto financiero COUR y curvas de supervivencia Weibull — directo en tu navegador y con privacidad total.",
+      heroBtnMain: "Explorar Ediciones y Precios",
+      heroBtnDemo: "Probar Demos Interactivos Gratis ($0)",
+      trust1: "✅ HTML Autónomo + Plantillas Excel + Manuales de Uso",
+      trust2: "✅ Funciona Offline y en Plantas con Red Cerrada",
+      trust3: "✅ Disponible en Español e Inglés",
+      featTitle: "Diseñado para Ingenieros de Confiabilidad, Planificadores y Jefes de Planta",
+      featSub: "Sin licencias costosas de BI, sin instalaciones de TI y sin subir información confidencial de tus activos a la nube.",
+      f1Title: "KPIs Core ISO 14224",
+      f1Desc: "Cálculo inmediato de MTBF, MTTR, Disponibilidad Inherente (Ai), Tasa de Falla (λ), Pareto 80/20, mix de estrategias y tendencia mensual.",
+      f2Title: "Jack-Knife y Bad Actors",
+      f2Desc: "Matriz de criticidad Jack-Knife en escala logarítmica con auto-calibración por media geométrica y ranking Top 10 Bad Actors.",
+      f3Title: "Capa Financiera y COUR",
+      f3Desc: "Traduce horas de parada y gasto directo en Costo de No Confiabilidad (COUR), mix de gasto reactivo e indicador MC/RAV%.",
+      f4Title: "Weibull Predictivo y RCM",
+      f4Desc: "Modelado Weibull de 2 parámetros (β, η por rangos medianos), Vida Segura B10/B50, curva de supervivencia R(t) y auditoría RCM automática.",
+      edTitle: "Tres Ediciones Escaladas a la Madurez de tu Planta",
+      edSub: "Pago único sin suscripciones (licencia de uso permanente en la versión actual). Cada descarga incluye el dashboard interactivo en HTML, plantilla Excel estandarizada y manual de uso paso a paso.",
+      oneTime: "Pago único · Sin suscripciones",
+      t1Tag: "Edición Esencial",
+      t1Name: "KPIs Core y Trazabilidad",
+      t1Desc: "Ideal para plantas y equipos que inician el control estructurado de KPIs y Pareto 80/20.",
+      t1b1: "6 KPIs ISO 14224 (MTBF, MTTR, Ai, λ, Fallas, Indisponibilidad)",
+      t1b2: "Pareto 80/20, Mix de Estrategia, Tendencia Mensual y Fallas por Equipo",
+      t1b3: "Costo Estimado de Parada ($/h) y Alertas de Calidad de Datos",
+      t1b4: "Plantilla Excel de 9 columnas, Exportación CSV y Reporte PDF",
+      btnBuyEss: "Obtener Esencial ($29)",
+      t2Badge: "★ Más Popular",
+      t2Tag: "Edición Profesional",
+      t2Name: "Criticidad, Bad Actors y COUR",
+      t2Desc: "Para ingenieros de confiabilidad y jefes de mantenimiento que priorizan activos y costos.",
+      t2b1: "Todo lo incluido en la Edición Esencial",
+      t2b2: "Matriz Jack-Knife Logarítmica + Auto-Calibración Media Geométrica",
+      t2b3: "Ranking Top 10 Bad Actors (Parada, Frecuencia y COUR)",
+      t2b4: "Capa Financiera Completa: Gasto Directo, COUR, Mix y Variación",
+      t2b5: "Copia Portable (.html), Resumen Ejecutivo 1 Pág. y Excel 13 col.",
+      btnBuyPro: "Obtener Profesional ($69)",
+      t3Badge: "Suite Completa",
+      t3Tag: "Edición Enterprise",
+      t3Name: "Weibull Predictivo y RCM",
+      t3Desc: "Ingeniería de confiabilidad avanzada, modelado Weibull, auditoría RCM y simulación de ahorros.",
+      t3b1: "Todo lo incluido en la Edición Profesional",
+      t3b2: "Modelado Weibull 2 Parámetros (β, η) por Rangos Medianos",
+      t3b3: "Vida Segura B10 / B50, Curva R(t) y Diagnóstico de Desgaste",
+      t3b4: "Auditoría Técnica RCM y Plan de Acción Prioritario por Activo",
+      t3b5: "MC/RAV Planta (%) y Simulador de Ahorros Anuales Top 3 Bad Actors",
+      btnBuyEnt: "Obtener Enterprise ($149)",
+      demoTitle: "¿Quieres probar la interfaz primero? Descarga los Demos Interactivos Gratis ($0)",
+      demoDesc: "Incluye tableros de muestra en solo lectura precargados con 87 órdenes de trabajo realistas para explorar gráficos, filtros y fórmulas directo en tu navegador antes de comprar.",
+      compatNotice: "<strong>Nota de compatibilidad:</strong> Probado y verificado en navegadores de escritorio en Windows (Chrome, Edge y Firefox). <strong>No ha sido probado en iOS (iPhone/iPad), macOS (Mac) ni Safari.</strong> Si usas otro sistema operativo, te recomendamos probar primero los Demos Gratis ($0) antes de comprar.",
+      btnDemo: "Descargar Demos Gratis ($0)",
+      cmpTitle: "Comparativa de Capacidades por Edición",
+      cmpSub: "Las tres ediciones funcionan 100% en tu navegador local y están disponibles en Español e Inglés.",
+      colFeat: "Característica / Módulo",
+      cat1: "KPIs Core y Analítica Visual",
+      r1: "MTBF, MTTR, Disponibilidad (Ai) y Tasa de Falla (λ)",
+      r2: "Pareto 80/20 de Modos de Falla, Mix de Estrategia y Tendencia Mensual",
+      r3: "Historial Detallado de OTs con Filtros por Columna",
+      cat2: "Criticidad y Bad Actors",
+      r4: "Matriz Jack-Knife (Escala Log y Auto-Calibración)",
+      r5: "Ranking Multi-Criterio Top 10 Bad Actors",
+      cat3: "Capa Financiera y Costo de No Confiabilidad (COUR)",
+      r6: "Costo Estimado de Parada (Tarifa $/h) y Calidad de Datos",
+      r7: "Gasto Directo, COUR Total, Mix Reactivo y Real vs. Planificado",
+      r8: "MC/RAV Planta (%) y Simulador de Ahorros Top 3 Bad Actors",
+      cat4: "Confiabilidad Predictiva y RCM",
+      r9: "Weibull 2 Parámetros (β, η), B10/B50 y Curva de Supervivencia R(t)",
+      r10: "Auditoría Técnica Automática y Recomendaciones RCM",
+      cat5: "Plantillas, Exportación y Reportes",
+      r11: "Estructura Plantilla Excel",
+      s9: "9 Cols Base",
+      s13: "13 Cols (9+4 Costos)",
+      r12: "Exportación CSV y Reporte PDF Ejecutivo",
+      r13: "Copia Portable Autónoma (.html) y Resumen Comité 1 Página",
+      faqTitle: "Preguntas Frecuentes",
+      q1: "¿Mis datos de mantenimiento se suben a algún servidor?",
+      a1: "Nunca. Cada dashboard se ejecuta 100% en la memoria local de tu navegador de escritorio (Chrome, Edge o Firefox en Windows). Tus órdenes de trabajo nunca salen de tu computador.",
+      q2: "¿Necesito Power BI, Python o permisos de TI?",
+      a2: "No. Solo haz doble clic en el archivo HTML, carga tu Excel o CSV con la plantilla incluida y todos los KPIs y gráficos se calculan automáticamente.",
+      q3: "¿Es una suscripción mensual?",
+      a3: "No. Cada edición es un pago único sin suscripciones, con uso local permanente de la versión descargada y entrega digital inmediata a través de Polar.",
+      q5: "¿Funciona en iPhone, iPad (iOS) o Mac (macOS)?",
+      a5: "La suite fue desarrollada y probada en computadores de escritorio con Windows (Chrome, Edge y Firefox). <strong>No ha sido probada en iOS (iPhone/iPad), macOS (Mac) ni Safari</strong>, y los archivos HTML locales en celulares suelen tener restricciones del navegador. Si planeas usarla fuera de Windows, prueba primero los Demos Gratis ($0).",
+      q4: "¿Necesitas soporte o licencias para tu equipo?",
+      a4: 'Escríbenos directamente a <a href="mailto:smartassets.lab@gmail.com" style="color:var(--teal);font-weight:700;">smartassets.lab@gmail.com</a> para dudas técnicas, soporte o consultas corporativas.',
+      footText: "Suite de Confiabilidad Industrial — Analítica 100% Local, Privada y Segura en Navegador",
+      footSupport: "Soporte:"
+    }
+  };
+
+  let currentLang = 'en';
+  let copyTimer = null;
+
+  function copyPromoCode() {
+    const code = 'LAUNCH30';
+    const done = () => {
+      const btn = document.getElementById('promo-copy-btn');
+      if (!btn) return;
+      const dict = I18N[currentLang] || I18N.en;
+      btn.textContent = dict.promoCopied;
+      btn.classList.add('copied');
+      if (copyTimer) clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => {
+        btn.textContent = (I18N[currentLang] || I18N.en).promoCopy;
+        btn.classList.remove('copied');
+      }, 2200);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done).catch(() => fallbackCopy(code, done));
+    } else {
+      fallbackCopy(code, done);
+    }
+  }
+
+  function fallbackCopy(text, cb) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    cb();
+  }
+
+  function setLang(lang) {
+    currentLang = (lang === 'es') ? 'es' : 'en';
+    const dict = I18N[currentLang];
+    document.documentElement.lang = lang;
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    document.getElementById('btn-es').classList.toggle('active', lang === 'es');
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (dict[key] !== undefined) {
+        if (key === 'a4' || key === 'a5' || key === 'compatNotice') el.innerHTML = dict[key];
+        else el.textContent = dict[key];
+      }
+    });
+
+    const links = POLAR_LINKS[lang] || POLAR_LINKS.en;
+    const bindLink = (id, url) => {
+      const a = document.getElementById(id);
+      if (!a) return;
+      if (url && url.startsWith('http')) {
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+      } else {
+        a.href = '#contact';
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+      }
+    };
+    bindLink('cta-essential', links.essential);
+    bindLink('cta-professional', links.professional);
+    bindLink('cta-enterprise', links.enterprise);
+    bindLink('cta-demo', links.demo);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const browserLang = (navigator.language || 'en').toLowerCase();
+    setLang(browserLang.startsWith('es') ? 'es' : 'en');
+  });
+</script>
+</body>
+</html>
